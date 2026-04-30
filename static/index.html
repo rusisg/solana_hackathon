@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Dashboard</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f6; color: #333; padding: 40px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .stats { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .stat-box { background: #f8f9fa; padding: 20px; border-radius: 8px; width: 30%; text-align: center; border: 1px solid #e9ecef; }
+        button { background-color: #14F195; color: #10141f; border: none; padding: 15px 30px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.3s; width: 100%; }
+        button:hover { background-color: #0bd17f; box-shadow: 0 0 10px rgba(20, 241, 149, 0.5); }
+        #status { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        a { color: #9945FF; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Global Factory Payroll</h1>
+    
+    <div class="stats">
+        <div class="stat-box">
+            <h3>Pending Workers</h3>
+            <p id="pendingCount">1</p>
+        </div>
+        <div class="stat-box">
+            <h3>Total Payout (USDC)</h3>
+            <p>10.00</p>
+        </div>
+        <div class="stat-box">
+            <h3>Network</h3>
+            <p>Solana Devnet</p>
+        </div>
+    </div>
+
+    <button id="disburseBtn" onclick="executePayroll()">Execute Batch Payout</button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    async function executePayroll() {
+        const btn = document.getElementById('disburseBtn');
+        const statusDiv = document.getElementById('status');
+        
+        btn.innerText = "Processing on Solana...";
+        btn.disabled = true;
+        statusDiv.style.display = "none";
+
+        try {
+            // Call your Go backend
+            const response = await fetch('/disburse', { method: 'POST' });
+            const data = await response.json();
+
+            statusDiv.style.display = "block";
+
+            if (response.ok) {
+                statusDiv.className = "success";
+                statusDiv.innerHTML = `✅ <strong>Success!</strong> Paid ${data.employees_paid} worker(s). <br><br>
+                <a href="${data.explorer_url}" target="_blank">View Transaction on Solana Explorer</a>`;
+                document.getElementById('pendingCount').innerText = "0";
+            } else {
+                throw new Error(data.error || "Execution failed");
+            }
+        } catch (error) {
+            statusDiv.style.display = "block";
+            statusDiv.className = "error";
+            statusDiv.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+        } finally {
+            btn.innerText = "Execute Batch Payout";
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
